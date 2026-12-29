@@ -1,0 +1,865 @@
+import pygame
+import random 
+
+pygame.init()   # === SELURUH CODE MENGGUNAKAN PYGAME ===
+
+WHITE = (255, 255, 255) # === ASET WARNA ===
+BLACK = (0, 0, 0)
+PURPLE = (128, 0, 128)
+LIGHT_GREY = (180, 180, 180)
+BLUE_ISH = (50, 50, 150)
+RED = (255, 0, 0)
+
+TITLE_FONT = pygame.font.Font(None, 70) # === ASET FONT ===
+BUTTON_FONT = pygame.font.Font(None, 30) 
+OPTION_FONT = pygame.font.Font(None, 28) 
+NARRATION_FONT = pygame.font.Font(None, 30) 
+DECISION_FONT = pygame.font.Font(None, 50) 
+
+# === PENGATURAN JENDELA ===
+width = 800
+height = 500
+win = pygame.display.set_mode((width, height))
+pygame.display.set_caption("Decision Game")
+
+# === ASET GAMBAR DAN SUARA ===
+try:
+    bg_img = pygame.image.load("main display.png")
+    bg = pygame.transform.scale(bg_img, (width, height))
+except pygame.error as e:
+    print(f"Error loading main menu background 'main display.png': {e}")
+    bg = pygame.Surface((width, height))
+    bg.fill(BLACK)
+
+try:
+    gamesong = pygame.mixer.Sound("rain sound.mp3")
+except pygame.error as e:
+    print(f"Error loading music 'rain sound.mp3': {e}")
+    gamesong = None
+
+try:
+    btn_sound = pygame.mixer.Sound("btn.mp3")
+except pygame.error as e:
+    print(f"Error loading button click sound 'btn.mp3': {e}")
+    btn_sound = None
+
+try:
+    bg_img_explanation = pygame.image.load("forest_path.jpeg")
+    bg_explanation= pygame.transform.scale(bg_img_explanation, (width, height))
+except pygame.error as e:
+    print(f"Error loading new window background 'forest_path.jpeg': {e}")
+    bg_explanation = None
+
+try:
+    bg_img_new_window1 = pygame.image.load("bg_w1.jpeg")
+    bg_new_window1 = pygame.transform.scale(bg_img_new_window1, (width, height))
+except pygame.error as e:
+    print(f"Error loading new window1 background 'bg_w1.jpeg': {e}")
+    bg_new_window1 = None
+
+try:
+    bg_img_death_window = pygame.image.load("kamu mati.jpg")
+    bg_death_window = pygame.transform.scale(bg_img_death_window, (width, height))
+except pygame.error as e:
+    print(f"Error loading death window background 'kamu mati.jpg': {e}")
+    bg_death_window = None
+
+try:
+    losebtn_sound = pygame.mixer.Sound("lose btn.mp3")
+except pygame.error as e:
+    print(f"Error loading lose button sound 'lose btn.mp3': {e}")
+    losebtn_sound = None
+
+try:
+    bg_img_new_window2 = pygame.image.load("bg_w2.jpeg")
+    bg_new_window2 = pygame.transform.scale(bg_img_new_window2, (width, height))
+except pygame.error as e:
+    print(f"Error loading new window2 background 'bg_w2.jpeg': {e}")
+    bg_new_window2 = None
+
+try:
+    bg_img_new_window3 = pygame.image.load("bg_w3.jpeg")
+    bg_new_window3 = pygame.transform.scale(bg_img_new_window3, (width, height))
+except pygame.error as e:
+    print(f"Error loading new window3 background 'bg_w3.jpeg': {e}")
+    bg_new_window3 = None
+
+try:
+    bg_img_new_window4 = pygame.image.load("bg_w4.jpeg")
+    bg_new_window4 = pygame.transform.scale(bg_img_new_window4, (width, height))
+except pygame.error as e:
+    print(f"Error loading new window4 background 'bg_w4.jpeg': {e}")
+    bg_new_window4 = None
+
+try:
+    bg_img_new_window5 = pygame.image.load("bg_w5.jpeg")
+    bg_new_window5 = pygame.transform.scale(bg_img_new_window5, (width, height))
+except pygame.error as e:
+    print(f"Error loading new window3 background 'bg_w5.jpeg': {e}")
+    bg_new_window5 = None
+
+try:
+    new_window5_song = pygame.mixer.Sound("final sound.mp3") 
+except pygame.error as e:
+    print(f"Error loading new window 5 music 'new_window5_music.mp3': {e}")
+    print("Pastikan file 'new_window5_music.mp3' ada. Musik di NEW_WINDOW5 dinonaktifkan.")
+    new_window5_song = None
+
+try:
+    bg_img_hidden_window1 = pygame.image.load("bg_h1.jpeg") 
+    bg_hidden_window1 = pygame.transform.scale(bg_img_hidden_window1, (width, height))
+except pygame.error as e:
+    print(f"Error loading hidden window background 'bg_h1.jpeg': {e}")
+    bg_hidden_window1 = None
+
+try:
+    hidden_image = pygame.image.load("secret_picture.jpeg") 
+    hidden_image = pygame.transform.scale(hidden_image, (300, 200)) 
+except pygame.error as e:
+    print(f"Error loading hidden image 'secret_picture.jpeg': {e}")
+    hidden_image = None
+
+try:
+    hidden_window_sound = pygame.mixer.Sound("hidden_sound.mp3") 
+except pygame.error as e:
+    print(f"Error loading hidden window sound 'hidden_sound.mp3': {e}")
+    hidden_window_sound = None
+
+try:
+    bg_img_hidden_window2 = pygame.image.load("bg_h2.jpeg") 
+    bg_hidden_window2 = pygame.transform.scale(bg_img_hidden_window2, (width, height))
+except pygame.error as e:
+    print(f"Error loading hidden window background 'bg_h2.jpeg': {e}")
+    bg_hidden_window2 = None  
+
+try:
+    bg_img_victory = pygame.image.load("van gogh.jpeg")
+    bg_victory = pygame.transform.scale(bg_img_victory, (width, height))
+except pygame.error as e:
+    print(f"Error loading new window3 background 'van gogh.jpeg': {e}")
+    bg_victory = None
+
+try:
+    win_sound = pygame.mixer.Sound("victory_sound.mp3") 
+except pygame.error as e:
+    print(f"Error loading victory sound 'victory_sound.mp3': {e}")
+    win_sound = None
+
+# === SCROLL BG UNTUK MAIN MENU ===
+i = 0
+scroll_speed = 0.2   
+
+# === Fungsi untuk teks narasi kebawah (word wrapping) ===
+def blit_text(surface, text, pos, font, color=WHITE, max_width=None, line_spacing=1.2):
+    words = text.split(' ')
+    lines = []
+    current_line = []
+    current_line_width = 0
+
+    if max_width is None:
+        lines.append(text)
+    else:
+        for word in words:
+            word_width, word_height = font.size(word)
+            space_width, _ = font.size(' ')
+
+            test_line_width = current_line_width + word_width + (space_width if current_line else 0)
+            if test_line_width <= max_width:
+                current_line.append(word)
+                current_line_width = font.size(' '.join(current_line))[0]
+            else:
+                lines.append(' '.join(current_line))
+                current_line = [word]
+                current_line_width = word_width
+
+        if current_line:
+            lines.append(' '.join(current_line))
+
+    x, y = pos
+    font_height = font.get_linesize()
+
+    for line in lines:
+        text_surface = font.render(line, True, color)
+        surface.blit(text_surface, (x, y))
+        y += font_height * line_spacing
+
+
+# === DEFINISI GAME STATES ===
+MAIN_MENU = 0
+EXPLANATION = 1
+NEW_WINDOW1 = 2
+DEATH_WINDOW = 3
+NEW_WINDOW2 = 4
+VICTORY = 5
+HIDDEN_WINDOW1 = 6 
+NEW_WINDOW3 = 7
+NEW_WINDOW4 = 8
+HIDDEN_WINDOW2 = 9
+NEW_WINDOW5 = 10
+
+current_game_state = MAIN_MENU
+
+# === PERGESERAN GAMBAR ===
+clock = pygame.time.Clock()
+FPS = 60
+
+option1_rect = pygame.Rect(0,0,0,0)
+option2_rect = pygame.Rect(0,0,0,0)
+option3_rect = pygame.Rect(0,0,0,0) 
+
+avoid_button_rect = pygame.Rect(width // 2 - 75, height // 2 + 100, 150, 50)
+show_hidden_image = False 
+button_rect_back_from_hidden = pygame.Rect(0,0,0,0) 
+
+victory_sound_played = False
+gamesong_playing = False 
+hidden_sound_playing = False 
+new_window5_song_playing = False
+
+hidden2_buttons = []
+correct_button_index = -1 
+
+def reset_game_state_variables():
+    global victory_sound_played, gamesong_playing, show_hidden_image, avoid_button_rect, hidden_sound_playing, new_window5_song_playing
+    global hidden2_buttons, correct_button_index, continue_button_rect_new_window5
+
+    victory_sound_played = False
+    gamesong_playing = False
+    hidden_sound_playing = False 
+    new_window5_song_playing = False
+    show_hidden_image = False
+    
+    avoid_button_rect = pygame.Rect(width // 2 - 75, height // 2 + 100, 150, 50) 
+    
+    hidden2_buttons = [] 
+    correct_button_index = -1 
+
+# === FUNGSI UNTUK MEMBUAT 9 TOMBOL ACAK DI H2 ===
+def create_hidden2_buttons():
+    global hidden2_buttons, correct_button_index
+    hidden2_buttons = []
+    button_size = (100, 50)
+    num_buttons = 9
+    
+    # === PEMBATASAN AREA TOMBOL ===
+    button_area_x = 50
+    button_area_y = 150
+    button_area_width = width - 100
+    button_area_height = height - 250 
+
+    # === FUNGSI UNTUK MEMUNCULKAN TOMBOL DI KOORDINAT RANDOM
+    positions = set()
+    while len(positions) < num_buttons:
+        x = random.randint(button_area_x, button_area_x + button_area_width - button_size[0])
+        y = random.randint(button_area_y, button_area_y + button_area_height - button_size[1])
+        # === FUNGSI UNTUK MENCEGAH TOMBOL MENUMPUK ===
+        new_rect = pygame.Rect(x, y, button_size[0], button_size[1])
+        overlap = False
+        for pos in positions:
+            if new_rect.colliderect(pygame.Rect(pos[0], pos[1], button_size[0], button_size[1])):
+                overlap = True
+                break
+        if not overlap:
+            positions.add((x, y))
+
+    positions_list = list(positions)
+    
+    # === MENENTUKAN TOMBOL YANG BENAR SECARA ACAK ===
+    correct_button_index = random.randint(0, num_buttons - 1)
+
+    for i, pos in enumerate(positions_list):
+        button_rect = pygame.Rect(pos[0], pos[1], button_size[0], button_size[1])
+        # PENGECUALIAN TOMBOL SALAH DAN BENAR
+        text = "KLIK !" if i != correct_button_index else "KLIK i" 
+        hidden2_buttons.append({'rect': button_rect, 'text': text, 'is_correct': (i == correct_button_index)})
+
+
+# === LOOP GAME UTAMA ===
+run = True
+while run:
+    mouse_pos = pygame.mouse.get_pos()
+
+    # === EVENT DI LOOOP GAME
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            run = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                if current_game_state in (EXPLANATION, NEW_WINDOW1, DEATH_WINDOW, NEW_WINDOW2, VICTORY, HIDDEN_WINDOW1, NEW_WINDOW3, NEW_WINDOW4, HIDDEN_WINDOW2, NEW_WINDOW5):
+                    if gamesong:
+                        gamesong.stop() 
+                    if win_sound: 
+                        win_sound.stop()
+                    if hidden_window_sound: 
+                        hidden_window_sound.stop()
+                    if new_window5_song: 
+                        new_window5_song.stop()
+                    reset_game_state_variables() 
+                    current_game_state = MAIN_MENU
+                else:
+                    run = False
+        
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if event.button == 1: 
+                if current_game_state == MAIN_MENU:
+                    if button_rect_start.collidepoint(event.pos):
+                        if btn_sound:
+                            btn_sound.play()
+                        print("Tombol 'Start' diklik! Masuk ke EXPLANATION.")
+                        reset_game_state_variables() 
+                        current_game_state = EXPLANATION
+                elif current_game_state == EXPLANATION:
+                    if button_rect_next.collidepoint(event.pos):
+                        if btn_sound:
+                            btn_sound.play()
+                        print("Tombol 'Next' diklik! Masuk ke NEW_WINDOW1.")
+                        current_game_state = NEW_WINDOW1
+                elif current_game_state == NEW_WINDOW1:
+                    if option1_rect.collidepoint(event.pos):
+                        if btn_sound:
+                            btn_sound.play()
+                        print("Pilihan 1 diklik (flashlight)! Masuk ke NEW_WINDOW2.")
+                        current_game_state = NEW_WINDOW2
+                    elif option2_rect.collidepoint(event.pos):
+                        if losebtn_sound:
+                            losebtn_sound.play()
+                        print("Pilihan 2 diklik (candle)! Masuk ke DEATH_WINDOW.")
+                        current_game_state = DEATH_WINDOW
+                elif current_game_state == NEW_WINDOW2:
+                    if option1_rect.collidepoint(event.pos):
+                        if btn_sound:
+                            btn_sound.play()
+                        print("Pilihan 1 diklik (unplug)! Masuk ke NEW_WINDOW3.")
+                        current_game_state = NEW_WINDOW3
+                    elif option2_rect.collidepoint(event.pos):
+                        if losebtn_sound:
+                            losebtn_sound.play()
+                        print("Pilihan 2 diklik (turn on)! Masuk ke DEATH_WINDOW.")
+                        current_game_state = DEATH_WINDOW
+                elif current_game_state == NEW_WINDOW3:
+                    if option1_rect.collidepoint(event.pos): 
+                        if losebtn_sound:
+                            losebtn_sound.play()
+                        print("Pilihan 1 diklik (pass it)! Masuk ke DEATH_WINDOW.")
+                        current_game_state = DEATH_WINDOW
+                    elif option2_rect.collidepoint(event.pos): 
+                        if btn_sound:
+                            btn_sound.play()
+                        print("Pilihan 2 diklik (put on)! Masuk ke NEW_WINDOW3.")
+                        current_game_state = NEW_WINDOW4
+                    elif option3_rect.collidepoint(event.pos):
+                        if btn_sound:
+                            btn_sound.play()
+                        print("Pilihan 3 diklik (catch)! Masuk ke HIDDEN_WINDOW1.")
+                        if gamesong: gamesong.stop()
+                        gamesong_playing = False 
+                        show_hidden_image = False 
+                        current_game_state = HIDDEN_WINDOW1
+                elif current_game_state == NEW_WINDOW4:
+                    if option1_rect.collidepoint(event.pos): 
+                        if btn_sound:
+                            btn_sound.play()
+                        print("Pilihan 1 diklik (open safe)! Masuk ke HIDDEN_WINDOW2.")
+                        if gamesong: gamesong.stop()
+                        gamesong_playing = False 
+                        show_hidden_image = False 
+                        create_hidden2_buttons() 
+                        current_game_state = HIDDEN_WINDOW2
+                    elif option2_rect.collidepoint(event.pos): 
+                        if losebtn_sound:
+                            losebtn_sound.play()
+                        print("Pilihan 2 diklik (open door)! Masuk ke DEATH_WINDOW.")
+                        current_game_state = DEATH_WINDOW
+                elif current_game_state == NEW_WINDOW5: 
+                    if not show_hidden_image: 
+                        if avoid_button_rect.collidepoint(event.pos):
+                            if btn_sound:
+                                btn_sound.play()
+                            print("Tombol 'FREEDOM' diklik!")
+                            show_hidden_image = True 
+                            print("Pilihan di NEW_WINDOW5 diklik! Masuk ke VICTORY.")
+                            if new_window5_song: 
+                                new_window5_song.stop()
+                            new_window5_song_playing = False 
+                            current_game_state = VICTORY 
+                elif current_game_state == DEATH_WINDOW:
+                    if button_rect_retry.collidepoint(event.pos):
+                        if btn_sound:
+                            btn_sound.play()
+                        if gamesong: gamesong.stop() 
+                        reset_game_state_variables() 
+                        current_game_state = MAIN_MENU
+                        print("Kembali ke Main Menu dari DEATH_WINDOW.")
+                elif current_game_state == HIDDEN_WINDOW1:
+                    if not show_hidden_image: 
+                        if avoid_button_rect.collidepoint(event.pos):
+                            if btn_sound:
+                                btn_sound.play()
+                            print("Tombol 'catch me' diklik!")
+                            show_hidden_image = True 
+                    else: 
+                        if button_rect_back_from_hidden.collidepoint(event.pos): 
+                            if btn_sound:
+                                btn_sound.play()
+                            if hidden_window_sound: 
+                                hidden_window_sound.stop()
+                            print("Kembali ke Main Menu dari Hidden Window 1.")
+                            reset_game_state_variables() 
+                            current_game_state = MAIN_MENU
+                elif current_game_state == HIDDEN_WINDOW2: 
+                    if not show_hidden_image: 
+                        for i, btn in enumerate(hidden2_buttons):
+                            if btn['rect'].collidepoint(event.pos):
+                                if btn['is_correct']:
+                                    if btn_sound:
+                                        btn_sound.play()
+                                    print("Tombol BENAR diklik di Hidden Window 2! Menuju NEW_WINDOW5.")
+                                    show_hidden_image = True 
+                                    if hidden_window_sound:
+                                        hidden_window_sound.stop() 
+                                    reset_game_state_variables() 
+                                    current_game_state = NEW_WINDOW5 
+                                    break 
+                                else:
+                                    if losebtn_sound:
+                                        losebtn_sound.play()
+                                    print("Tombol SALAH diklik di Hidden Window 2! Tombol diacak ulang.")
+                                    create_hidden2_buttons() 
+                                    break 
+                    else: 
+                        if button_rect_back_from_hidden.collidepoint(event.pos): 
+                            if btn_sound:
+                                btn_sound.play()
+                            if hidden_window_sound: 
+                                hidden_window_sound.stop()
+                            print("Kembali ke Main Menu dari Hidden Window 2.")
+                            reset_game_state_variables() 
+                            current_game_state = MAIN_MENU
+                elif current_game_state == VICTORY:
+                    if button_rect_end.collidepoint(event.pos):
+                        if btn_sound:
+                            btn_sound.play()
+                        if gamesong: gamesong.stop() 
+                        if win_sound: 
+                            win_sound.stop()
+                        reset_game_state_variables() 
+                        current_game_state = MAIN_MENU
+                        print("Kembali ke Main Menu dari VICTORY.")
+
+
+    # === LOGIKA DAN GAMBAR BERDASARKAN GAME STATE ===
+    # === LOGIKA AUDIO ===
+    if current_game_state not in (HIDDEN_WINDOW1, HIDDEN_WINDOW2, NEW_WINDOW5):
+        if hidden_sound_playing and hidden_window_sound:
+            hidden_window_sound.stop()
+            hidden_sound_playing = False
+        if new_window5_song_playing and new_window5_song:
+            new_window5_song.stop()
+            new_window5_song_playing = False
+    
+    if current_game_state not in (VICTORY, DEATH_WINDOW, HIDDEN_WINDOW1, HIDDEN_WINDOW2, NEW_WINDOW5):
+        if gamesong and not gamesong_playing:
+            gamesong.play(-1) 
+            gamesong_playing = True
+    elif gamesong_playing and current_game_state in (VICTORY, DEATH_WINDOW, HIDDEN_WINDOW1, HIDDEN_WINDOW2, NEW_WINDOW5):
+        gamesong.stop()
+        gamesong_playing = False
+
+    if current_game_state in (HIDDEN_WINDOW1, HIDDEN_WINDOW2): 
+        if hidden_window_sound and not hidden_sound_playing:
+            hidden_window_sound.play(-1) 
+            hidden_sound_playing = True
+    if current_game_state == NEW_WINDOW5:
+        if new_window5_song and not new_window5_song_playing:
+            new_window5_song.play(-1)
+            new_window5_song_playing = True
+
+# === RENDER TAMPILAN ===
+    if current_game_state == MAIN_MENU:
+        win.fill(BLACK)
+        win.blit(bg, (i,0))
+        win.blit(bg, (width+i, 0))
+
+        i -= scroll_speed
+        if i <= -width:
+            i = 0
+
+        title_text = TITLE_FONT.render("FIND WAY OUT", True, WHITE)
+        title_rect = title_text.get_rect(center=(width // 2, height // 2 - 150))
+        win.blit(title_text, title_rect)
+
+        button_text_start = "Start"
+        text_surface_start = BUTTON_FONT.render(button_text_start, True, WHITE)
+        button_width_start = text_surface_start.get_width() + 40
+        button_height_start = text_surface_start.get_height() + 20
+        button_rect_start = pygame.Rect(
+            (width - button_width_start) // 2,
+            (height - button_height_start) // 2 + 170,
+            button_width_start,
+            button_height_start
+        )
+        current_button_color = PURPLE
+        if button_rect_start.collidepoint(mouse_pos):
+            current_button_color = LIGHT_GREY
+        pygame.draw.rect(win, current_button_color, button_rect_start, border_radius=10)
+        text_surface_start = BUTTON_FONT.render(button_text_start, True, WHITE)
+        text_rect_start = text_surface_start.get_rect(center=button_rect_start.center)
+        win.blit(text_surface_start, text_rect_start)
+    
+    elif current_game_state == EXPLANATION:
+        if bg_explanation:
+            win.blit(bg_explanation, (0, 0))
+        else:
+            win.fill(BLUE_ISH)
+
+        explanation_font = pygame.font.Font(None, 30)
+        explanation_text_surface = explanation_font.render("Greetings, use earphone for better experience", True, (255, 255, 255))
+        explanation_text_rect = explanation_text_surface.get_rect(center=(width // 2, height // 2 - 150))
+        win.blit(explanation_text_surface, explanation_text_rect)
+
+        max_text_width = width - 100
+        long_narration_text = "You were kidnapped and trapped at house alone, you remember there's another key to open the back door, " \
+        "there's a trap at window, back door is the only way, but you have to solve puzzle first to get the key, " \
+        "you have to find the right answer, if you choose the wrong answer, you will dead and you have to repeat from the start. " \
+        "Make a good decision to find the way to out. good luck and let's play the game!"
+        text_start_x = 50
+        text_start_y = 120
+        blit_text(win, long_narration_text, (text_start_x, text_start_y), NARRATION_FONT, WHITE, max_width=max_text_width)
+        
+        button_text_next = "next"
+        text_surface_next = OPTION_FONT.render(button_text_next, True, WHITE)
+        button_width_next = text_surface_next.get_width() + 35
+        button_height_next = text_surface_next.get_height() + 20
+        button_rect_next = pygame.Rect(
+            (width - button_width_next) // 2,
+            (height - button_height_next) // 2 + 190,
+            button_width_next,
+            button_height_next
+        )
+        current_button_color_next = PURPLE
+        if button_rect_next.collidepoint(mouse_pos):
+            current_button_color_next = LIGHT_GREY
+        pygame.draw.rect(win, current_button_color_next, button_rect_next, border_radius=10)
+        text_surface_next = OPTION_FONT.render(button_text_next, True, WHITE)
+        text_rect_next = text_surface_next.get_rect(center=button_rect_next.center)
+        win.blit(text_surface_next, text_rect_next)
+
+    elif current_game_state == NEW_WINDOW1:
+        if bg_new_window1:
+            win.blit(bg_new_window1, (0, 0))
+        else:
+            win.fill(BLUE_ISH)
+
+        long_narration_text = "You wake in the dark, light is out, all you see is darkness, you have to find light, " \
+        "this room is full of gas smell, there's a candle and lighter on table, but you remember flashlight in the desk " \
+        "what will you choose?"
+        max_text_width = width - 100
+        text_start_x = 50
+        text_start_y = 70
+        blit_text(win, long_narration_text, (text_start_x, text_start_y), NARRATION_FONT, WHITE, max_width=max_text_width)
+
+        padding_x = 80
+        padding_y = 100
+
+        option1_text = "flashlight"
+        option1_surface = OPTION_FONT.render(option1_text, True, WHITE)
+        option1_rect = option1_surface.get_rect(bottomleft=(padding_x, height - padding_y))
+
+        option1_color = PURPLE
+        if option1_rect.collidepoint(mouse_pos):
+            option1_color = LIGHT_GREY
+        pygame.draw.rect(win, option1_color, option1_rect.inflate(40, 20), border_radius=10)
+        win.blit(option1_surface, option1_rect)
+
+        option2_text = "candle"
+        option2_surface = OPTION_FONT.render(option2_text, True, WHITE)
+        option2_rect = option2_surface.get_rect(bottomright=(width - padding_x, height - padding_y))
+
+        option2_color = PURPLE
+        if option2_rect.collidepoint(mouse_pos):
+            option2_color = LIGHT_GREY
+        pygame.draw.rect(win, option2_color, option2_rect.inflate(40, 20), border_radius=10)
+        win.blit(option2_surface, option2_rect)
+
+    elif current_game_state == NEW_WINDOW2:
+        if bg_new_window2:
+            win.blit(bg_new_window2, (0, 0))
+        else:
+            win.fill(BLUE_ISH)
+
+        long_narration_text = "Fire will ignite the gas and make an explosion, flashlight is save, " \
+        "you come out and find yourself in the kitchen, you feel dizzy because you inhaled too much gas, " \
+        "you find that there's a leak in the gas hose. You want to make sure is the stove working by turning it on" \
+        " or unplug the regulator ?."
+        max_text_width = width - 100
+        text_start_x = 50
+        text_start_y = 70
+        blit_text(win, long_narration_text, (text_start_x, text_start_y), NARRATION_FONT, WHITE, max_width=max_text_width)
+
+        padding_x = 80
+        padding_y = 100
+
+        option1_text = "unplug"
+        option1_surface = OPTION_FONT.render(option1_text, True, WHITE)
+        option1_rect = option1_surface.get_rect(bottomleft=(padding_x, height - padding_y))
+
+        option1_color = PURPLE
+        if option1_rect.collidepoint(mouse_pos):
+            option1_color = LIGHT_GREY
+        pygame.draw.rect(win, option1_color, option1_rect.inflate(40, 20), border_radius=10)
+        win.blit(option1_surface, option1_rect)
+
+        option2_text = "turn on"
+        option2_surface = OPTION_FONT.render(option2_text, True, WHITE)
+        option2_rect = option2_surface.get_rect(bottomright=(width - padding_x, height - padding_y))
+
+        option2_color = PURPLE
+        if option2_rect.collidepoint(mouse_pos):
+            option2_color = LIGHT_GREY
+        pygame.draw.rect(win, option2_color, option2_rect.inflate(40, 20), border_radius=10)
+        win.blit(option2_surface, option2_rect)
+
+    elif current_game_state == NEW_WINDOW3:
+        if bg_new_window3:
+            win.blit(bg_new_window3, (0, 0))
+        else:
+            win.fill(BLUE_ISH)
+        
+        long_narration_text = "Unplug is the savest, but gas still on the air, you have to hurry, " \
+        "you hear a sound 'catch me! catch me!' it's a parrot, it hold something in it's claws, " \
+        "like a picture, maybe important. you see there's a mask that can help breathing on the sofa in living room, " \
+        "put it or pass?, what will you do?"
+        max_text_width = width - 100
+        text_start_x = 50
+        text_start_y = 70
+        blit_text(win, long_narration_text, (text_start_x, text_start_y), NARRATION_FONT, WHITE, max_width=max_text_width)
+
+        padding_x = 80
+        padding_y = 100 
+
+        option1_text = "pass it"
+        option1_surface = OPTION_FONT.render(option1_text, True, WHITE)
+        option1_rect = option1_surface.get_rect(bottomleft=(padding_x, height - padding_y))
+
+        option1_color = PURPLE
+        if option1_rect.collidepoint(mouse_pos):
+            option1_color = LIGHT_GREY
+        pygame.draw.rect(win, option1_color, option1_rect.inflate(40, 20), border_radius=10)
+        win.blit(option1_surface, option1_rect)
+
+        option2_text = "put on"
+        option2_surface = OPTION_FONT.render(option2_text, True, WHITE)
+        option2_rect = option2_surface.get_rect(bottomright=(width - padding_x, height - padding_y))
+
+        option2_color = PURPLE
+        if option2_rect.collidepoint(mouse_pos):
+            option2_color = LIGHT_GREY
+        pygame.draw.rect(win, option2_color, option2_rect.inflate(40, 20), border_radius=10)
+        win.blit(option2_surface, option2_rect)
+
+        option3_text = "catch"
+        option3_surface = OPTION_FONT.render(option3_text, True, WHITE)
+        option3_rect = option3_surface.get_rect(center=(width // 2, height - padding_y - 10)) 
+
+        option3_color = PURPLE
+        if option3_rect.collidepoint(mouse_pos):
+            option3_color = LIGHT_GREY
+        pygame.draw.rect(win, option3_color, option3_rect.inflate(40, 20), border_radius=10)
+        win.blit(option3_surface, option3_rect)
+    
+    elif current_game_state == NEW_WINDOW4:
+        if bg_new_window4:
+            win.blit(bg_new_window4, (0, 0))
+        else:
+            win.fill(BLUE_ISH)
+        
+        long_narration_text = "You remember the kidnapper's conversation that the backdoor key was in the front room, " \
+        "the picture is on your hand for proof to the police, in the front room, you find a safe with lots of pin, " \
+        "suddenly the door of front room was closed and you hear an electricity around the door, find the correct button" \
+        " to open the safe or try to open the door?"
+        max_text_width = width - 100
+        text_start_x = 50
+        text_start_y = 70
+        blit_text(win, long_narration_text, (text_start_x, text_start_y), NARRATION_FONT, WHITE, max_width=max_text_width)
+
+        padding_x = 80
+        padding_y = 100 
+
+        option1_text = "open safe" 
+        option1_surface = OPTION_FONT.render(option1_text, True, WHITE)
+        option1_rect = option1_surface.get_rect(bottomleft=(padding_x, height - padding_y))
+
+        option1_color = PURPLE
+        if option1_rect.collidepoint(mouse_pos):
+            option1_color = LIGHT_GREY
+        pygame.draw.rect(win, option1_color, option1_rect.inflate(40, 20), border_radius=10)
+        win.blit(option1_surface, option1_rect)
+
+        option2_text = "open door" 
+        option2_surface = OPTION_FONT.render(option2_text, True, WHITE)
+        option2_rect = option2_surface.get_rect(bottomright=(width - padding_x, height - padding_y))
+
+        option2_color = PURPLE
+        if option2_rect.collidepoint(mouse_pos):
+            option2_color = LIGHT_GREY
+        pygame.draw.rect(win, option2_color, option2_rect.inflate(40, 20), border_radius=10)
+        win.blit(option2_surface, option2_rect)
+    
+    elif current_game_state == NEW_WINDOW5: 
+        if bg_new_window2: 
+            win.blit(bg_new_window5, (0, 0))
+        else:
+            win.fill(BLUE_ISH)
+        
+        long_narration_text = "You got the key!, click it to survive and go to freedom." 
+        max_text_width = width - 100
+        text_start_x = 50
+        text_start_y = 70
+        blit_text(win, long_narration_text, (text_start_x, text_start_y), NARRATION_FONT, WHITE, max_width=max_text_width)
+
+        if not show_hidden_image: 
+            if avoid_button_rect.collidepoint(mouse_pos):
+                if btn_sound:
+                    btn_sound.play()
+                new_x = random.randint(50, width - avoid_button_rect.width - 50)
+                new_y = random.randint(height // 2, height - avoid_button_rect.height - 50) 
+                avoid_button_rect.topleft = (new_x, new_y)
+
+            avoid_button_text = "FREEDOM"
+            avoid_button_surface = BUTTON_FONT.render(avoid_button_text, True, WHITE)
+            avoid_button_color = PURPLE
+            pygame.draw.rect(win, avoid_button_color, avoid_button_rect, border_radius=10)
+            win.blit(avoid_button_surface, avoid_button_surface.get_rect(center=avoid_button_rect.center))
+        
+        if show_hidden_image:
+            if hidden_image: 
+                image_rect = hidden_image.get_rect(center=(width // 2, height // 2 - 40))
+                win.blit(hidden_image, image_rect)
+
+    elif current_game_state == VICTORY:
+        if not victory_sound_played:
+            if gamesong: gamesong.stop()
+            if win_sound: win_sound.play()
+            victory_sound_played = True
+
+        if bg_new_window3: 
+            win.blit(bg_victory, (0, 0))
+        else: 
+            win.fill(BLUE_ISH)
+        
+        text_victory_window = DECISION_FONT.render("YOU ARE SAFE!", True, WHITE)
+        text_victory_window_rect = text_victory_window.get_rect(center=(width // 2, height // 2))
+        win.blit(text_victory_window, text_victory_window_rect)
+
+        button_text_end = "back to main menu"
+        text_surface_end = BUTTON_FONT.render(button_text_end, True, WHITE)
+        button_rect_end = pygame.Rect(
+            (width - text_surface_end.get_width() - 40) // 2,
+            height - (text_surface_end.get_height() + 20) - 50,
+            text_surface_end.get_width() + 40,
+            text_surface_end.get_height() + 20
+        )
+
+        current_button_color_end = PURPLE
+        if button_rect_end.collidepoint(mouse_pos):
+            current_button_color_end = LIGHT_GREY
+        pygame.draw.rect(win, current_button_color_end, button_rect_end, border_radius=10)
+        win.blit(text_surface_end, text_surface_end.get_rect(center=button_rect_end.center))
+        
+    elif current_game_state == DEATH_WINDOW:
+        if bg_death_window: 
+            win.blit(bg_death_window, (0, 0))
+        else: 
+            win.fill(BLACK)
+        text_death_window = DECISION_FONT.render("YOU ARE DEAD.", True, RED)
+        text_death_window_rect = text_death_window.get_rect(center=(width // 2, height // 2))
+        win.blit(text_death_window, text_death_window_rect)
+
+        button_text_retry = "Retry"
+        text_surface_retry = BUTTON_FONT.render(button_text_retry, True, WHITE)
+        button_rect_retry = pygame.Rect(
+            (width - text_surface_retry.get_width() - 40) // 2,
+            height - (text_surface_retry.get_height() + 20) - 50,
+            text_surface_retry.get_width() + 40,
+            text_surface_retry.get_height() + 20
+        )
+
+        current_button_color_retry = PURPLE
+        if button_rect_retry.collidepoint(mouse_pos):
+            current_button_color_retry = LIGHT_GREY
+        pygame.draw.rect(win, current_button_color_retry, button_rect_retry, border_radius=10)
+        win.blit(text_surface_retry, text_surface_retry.get_rect(center=button_rect_retry.center))
+
+    elif current_game_state == HIDDEN_WINDOW1:
+        if bg_hidden_window1:
+            win.blit(bg_hidden_window1, (0, 0))
+        else:
+            win.fill(BLACK)
+
+        hidden_narration_text = "catch me! catch me! hahahahaha, the proof the proof "
+        max_text_width = width - 100
+        blit_text(win, hidden_narration_text, (50, 50), NARRATION_FONT, WHITE, max_width=max_text_width)
+
+        if not show_hidden_image: 
+            if avoid_button_rect.collidepoint(mouse_pos):
+                if btn_sound:
+                    btn_sound.play()
+                new_x = random.randint(50, width - avoid_button_rect.width - 50)
+                new_y = random.randint(height // 2, height - avoid_button_rect.height - 50) 
+                avoid_button_rect.topleft = (new_x, new_y)
+
+            avoid_button_text = "catch me"
+            avoid_button_surface = BUTTON_FONT.render(avoid_button_text, True, WHITE)
+            avoid_button_color = PURPLE
+            pygame.draw.rect(win, avoid_button_color, avoid_button_rect, border_radius=10)
+            win.blit(avoid_button_surface, avoid_button_surface.get_rect(center=avoid_button_rect.center))
+        
+        if show_hidden_image:
+            if hidden_image: 
+                image_rect = hidden_image.get_rect(center=(width // 2, height // 2 - 40))
+                win.blit(hidden_image, image_rect)
+            
+            button_text_back_from_hidden_text = "back to main menu"
+            text_surface_back_from_hidden = BUTTON_FONT.render(button_text_back_from_hidden_text, True, WHITE)
+            button_width_back_from_hidden = text_surface_back_from_hidden.get_width() + 40
+            button_height_back_from_hidden = text_surface_back_from_hidden.get_height() + 20
+            button_rect_back_from_hidden = pygame.Rect(
+                (width - button_width_back_from_hidden) // 2,
+                height - button_height_back_from_hidden - 50,
+                button_width_back_from_hidden,
+                button_height_back_from_hidden
+            )
+
+            current_button_color_back_from_hidden = PURPLE
+            if button_rect_back_from_hidden.collidepoint(mouse_pos):
+                current_button_color_back_from_hidden = LIGHT_GREY
+            pygame.draw.rect(win, current_button_color_back_from_hidden, button_rect_back_from_hidden, border_radius=10)
+            win.blit(text_surface_back_from_hidden, text_surface_back_from_hidden.get_rect(center=button_rect_back_from_hidden.center))
+
+    elif current_game_state == HIDDEN_WINDOW2: 
+        if bg_hidden_window2: 
+            win.blit(bg_hidden_window2 , (0, 0))
+        else:
+            win.fill(BLACK)
+
+        hidden_narration_text = "there's 9 button, 1 button will give you backdoor key, if wrong, " \
+        "the button will shuffle again randomly. maybe there's clue in picture from parrot "
+        max_text_width = width - 100
+        blit_text(win, hidden_narration_text, (50, 50), NARRATION_FONT, WHITE, max_width=max_text_width)
+
+        if not show_hidden_image: 
+            for btn in hidden2_buttons:
+                button_color = PURPLE
+                if btn['rect'].collidepoint(mouse_pos):
+                    button_color = LIGHT_GREY
+                
+                pygame.draw.rect(win, button_color, btn['rect'], border_radius=10)
+                btn_text_surface = BUTTON_FONT.render(btn['text'], True, WHITE)
+                win.blit(btn_text_surface, btn_text_surface.get_rect(center=btn['rect'].center))
+        else: 
+            pass
+
+    pygame.display.update()
+    clock.tick(FPS)
+
+pygame.quit()
